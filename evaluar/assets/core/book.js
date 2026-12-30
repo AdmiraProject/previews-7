@@ -13,9 +13,9 @@
   const T = {
     eyebrow: 'Agenda una demo', title: 'Déjanos tus datos y agenda', sub: 'Tres datos y eliges tu horario.',
     name: 'Nombre completo', email: 'Correo de trabajo', phone: 'Teléfono', submit: 'Elegir horario', back: 'Regresar', title2: 'Elige el horario que te acomode',
-    legal: 'Solo usamos tus datos para agendar tu demo.', errName: 'Escribe tu nombre', errEmail: 'Revisa tu correo', errPhone: 'Usa al menos 10 dígitos', close: 'Cerrar', nocal: 'Calendario en configuración. Te contactamos para agendar.',
+    legal: 'Solo usamos tus datos para agendar tu demo.', errName: 'Escribe tu nombre', errEmail: 'Revisa tu correo', errPhone: 'Escribe tu teléfono completo', close: 'Cerrar', nocal: 'Calendario en configuración. Te contactamos para agendar.',
     alt: '¿Prefieres WhatsApp?', alt2: 'Escríbenos directo',
-    title3: 'Tu demo está agendada', title3b: 'Escríbenos por WhatsApp', sub3: 'Envíanos un mensaje y llega a tu demo con tu contexto listo.',
+    title3: 'Tu demo está agendada', title3b: 'Escríbenos por WhatsApp', sub3b: 'Mándanos un mensaje y buscamos juntos el horario para tu demo.', sub3: 'Envíanos un mensaje y llega a tu demo con tu contexto listo.',
     wa: 'Abrir WhatsApp', done: 'Listo, cerrar'
   };
   Object.assign(T, C.t || {});
@@ -54,6 +54,7 @@
   let src = 'site', last = null, who = { name: '', email: '', phone: '' };
   const toWa = (booked) => {
     el.querySelector('.bk__step--wa .bk__title').textContent = booked ? T.title3 : T.title3b;
+    el.querySelector('.bk__step--wa .bk__sub').textContent = !booked && T.sub3b ? T.sub3b : T.sub3;
     el.querySelector('.bk__ok').hidden = !booked;
     const msg = booked
       ? `Hola, soy ${who.name}. Acabo de agendar una demo con ${C.brand}. Mi correo es ${who.email} y mi teléfono ${who.phone}. Les comparto brevemente lo que buscamos: `
@@ -80,7 +81,7 @@
   f.addEventListener('submit', (e) => {
     e.preventDefault();
     const name = f.name.value.trim(), email = f.email.value.trim(), phone = f.phone.value.replace(/[^\d+]/g, '');
-    const bad = !name ? [f.name, T.errName] : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? [f.email, T.errEmail] : phone.replace(/\D/g, '').length < 10 ? [f.phone, T.errPhone] : null;
+    const bad = !name ? [f.name, T.errName] : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? [f.email, T.errEmail] : phone.replace(/\D/g, '').length < 8 ? [f.phone, T.errPhone] : null;
     f.querySelectorAll('.is-bad').forEach((n) => n.classList.remove('is-bad'));
     if (bad) { bad[0].closest('.bk__field').classList.add('is-bad'); err.textContent = bad[1]; bad[0].focus(); return; }
     err.textContent = '';
@@ -89,7 +90,7 @@
     if (!C.url) { cal.innerHTML = `<p class="bk__nocal">${T.nocal}</p>`; return; }
     const u = new URL(C.url);
     u.searchParams.set('name', name); u.searchParams.set('email', email); u.searchParams.set('a1', phone);
-    u.searchParams.set('hide_gdpr_banner', '1'); u.searchParams.set('utm_source', 'web'); u.searchParams.set('utm_content', src);
+    u.searchParams.set('hide_gdpr_banner', '1'); if (!u.searchParams.get('utm_source')) u.searchParams.set('utm_source', 'web'); if (!u.searchParams.get('utm_content')) u.searchParams.set('utm_content', src);
     u.searchParams.set('embed_domain', location.hostname || 'localhost'); u.searchParams.set('embed_type', 'Inline');
     cal.innerHTML = `<iframe title="Calendly" src="${u}" loading="lazy" allow="payment"></iframe>`;
   });
